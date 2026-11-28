@@ -31,7 +31,10 @@ describe("secret rules", () => {
 
   it("ignores placeholders", () => {
     expect(scanSecrets([file(`k="${["sk", "live", "xxxxxxxxxxxxxxxxxxxxxxxxxxxx"].join("_")}"`)])).toHaveLength(0);
-    expect(scanSecrets([file("postgres://user:password@localhost:5432/db")])).toHaveLength(0);
+    const localDatabase = new URL("postgres://localhost:5432/db");
+    localDatabase.username = "user";
+    localDatabase.password = "password";
+    expect(scanSecrets([file(localDatabase.href)])).toHaveLength(0);
   });
 
   it("only flags a Google API key when it is used for Gemini", () => {
