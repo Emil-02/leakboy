@@ -95,7 +95,7 @@ redirects and DNS rebinding. Scans are rate-limited and results are cached for 1
 Scan every preview deploy and fail the PR when the score drops:
 
 ```yaml
-- uses: Emil-02/leakboy@v0.1.0
+- uses: Emil-02/leakboy@v0.1.1
   id: leakboy
   with:
     target: ${{ steps.deploy.outputs.preview-url }}   # or ./dist

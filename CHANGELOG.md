@@ -5,12 +5,22 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-03
+
 ### Fixed
 
+- The GitHub Action works out of the box. It used to run `npx leakboy@latest` by default, which failed because the
+  package is not on npm yet. The new default, `version: auto`, runs the npm release that matches the action's tag
+  and builds the action's own checkout when that release is not published. CI now tests the default.
 - No longer gives a score when the target answers with an error or a bot challenge (Vercel Security Checkpoint,
   Vercel Deployment Protection, Cloudflare, Netlify password). It explains why and suggests scanning the build folder.
 - Folder scans skip output that is never deployed (`.next/dev`, `.next/server`, `.next/cache`, Nitro/SvelteKit
   server output), also when the folder itself is passed (`npx leakboy .next`).
+
+### Security
+
+- The web version rejects URLs with credentials, ports other than 80 and 443, and hosts that are not domain names
+  or IP addresses before scanning.
 
 ## [0.1.0] - 2026-11-16
 

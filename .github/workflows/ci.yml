@@ -28,6 +28,11 @@ jobs:
 
   action:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # "auto" is the default that users get; it must work whether or not the version is on npm.
+        version: [auto, source]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,7 +47,7 @@ jobs:
         uses: ./
         with:
           target: http://127.0.0.1:4000
-          version: source
+          version: ${{ matrix.version }}
           sarif: leakboy.sarif
       - name: The lab must get an F
         run: |

@@ -22,9 +22,12 @@ inputs:
     required: false
     default: ""
   version:
-    description: leakboy version from npm (e.g. 0.1.0 or latest), or "source" to build this action's checkout.
+    description: >-
+      leakboy version to run. "auto" (default) runs the npm release that matches this action's tag and builds
+      this action's checkout when that release is not on npm. Also accepts a version (e.g. 0.1.1), "latest",
+      or "source" to always build this action's checkout.
     required: false
-    default: latest
+    default: auto
 
 outputs:
   score:
@@ -44,8 +47,29 @@ runs:
       with:
         node-version: 22
 
+    - name: Resolve leakboy version
+      id: resolve
+      shell: bash
+      env:
+        LB_VERSION: ${{ inputs.version }}
+        LB_ACTION_PATH: ${{ github.action_path }}
+      run: |
+        mode=npm
+        spec="$LB_VERSION"
+        if [ "$LB_VERSION" = "source" ]; then
+          mode=source
+        elif [ "$LB_VERSION" = "auto" ]; then
+          spec=$(node -p 'require(process.argv[1]).version' "$LB_ACTION_PATH/packages/leakboy/package.json")
+          if ! npm view "leakboy@$spec" version >/dev/null 2>&1; then
+            echo "leakboy@$spec is not on npm, building it from this action's source."
+            mode=source
+          fi
+        fi
+        echo "mode=$mode" >> "$GITHUB_OUTPUT"
+        echo "spec=$spec" >> "$GITHUB_OUTPUT"
+
     - name: Build leakboy from source
-      if: inputs.version == 'source'
+      if: steps.resolve.outputs.mode == 'source'
       shell: bash
       working-directory: ${{ github.action_path }}
       run: npm ci --no-audit --no-fund && npm run build:cli
@@ -58,13 +82,14 @@ runs:
         LB_FAIL_UNDER: ${{ inputs.fail-under }}
         LB_ONLY: ${{ inputs.only }}
         LB_SARIF: ${{ inputs.sarif }}
-        LB_VERSION: ${{ inputs.version }}
+        LB_MODE: ${{ steps.resolve.outputs.mode }}
+        LB_SPEC: ${{ steps.resolve.outputs.spec }}
         LB_ACTION_PATH: ${{ github.action_path }}
       run: |
-        if [ "$LB_VERSION" = "source" ]; then
+        if [ "$LB_MODE" = "source" ]; then
           cmd=(node "$LB_ACTION_PATH/packages/leakboy/dist/cli.js")
         else
-          cmd=(npx --yes "leakboy@$LB_VERSION")
+          cmd=(npx --yes "leakboy@$LB_SPEC")
         fi
         args=("$LB_TARGET" --json --markdown "$RUNNER_TEMP/leakboy-report.md")
         [ -n "$LB_ONLY" ] && args+=(--only "$LB_ONLY")

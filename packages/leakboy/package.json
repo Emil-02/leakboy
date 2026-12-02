@@ -1,6 +1,6 @@
 {
   "name": "leakboy",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Find the leaks in your vibe-coded app before someone else does: open Supabase RLS, open Firebase rules, secrets in JS bundles and source maps, exposed .env/.git. Passive, read-only, one command.",
   "keywords": [
     "security",
