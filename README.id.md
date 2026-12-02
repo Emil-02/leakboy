@@ -4,6 +4,8 @@
 
 🇬🇧 [Read in English](README.md)
 
+> Bagian dari [amboyy-tools](https://emil-02.github.io/amboyy-tools/): kumpulan tool open source untuk memeriksa kode, aplikasi, dan jaringan sebelum dirilis.
+
 ```sh
 git clone https://github.com/Emil-02/leakboy && cd leakboy
 npm ci && npm run build:cli

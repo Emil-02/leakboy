@@ -11,6 +11,8 @@
 
 > **Using an AI coding agent?** Install [`jaga-skill`](https://github.com/Emil-02/jaga/tree/main/skills/jaga-skill) with `npx jaga-skill init` — a gate that stops the agent before commit/deploy when secrets or personal data are detected. `leakboy` is part of the checks behind it.
 
+> Part of [amboyy-tools](https://emil-02.github.io/amboyy-tools/): small open-source tools to check your code, apps, and network before you ship.
+
 ```sh
 git clone https://github.com/Emil-02/leakboy && cd leakboy
 npm ci && npm run build:cli
