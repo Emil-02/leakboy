@@ -20,7 +20,7 @@ jobs:
       NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ env.TAG }}
       - uses: actions/setup-node@v4
